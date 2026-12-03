@@ -8,7 +8,16 @@ VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' core/Cargo.toml | head -1
 
 .PHONY: build core app project test test-core test-app lint audit package release clean spike-vd dev-signing bench
 
+# Full Xcode is optional for a host build; Command Line Tools include swiftc and the SDK.
+ifeq ($(shell xcodebuild -version >/dev/null 2>&1 && echo yes),yes)
 build: app ## Build Rust core + macOS app
+else
+build: build-host
+endif
+
+.PHONY: build-host
+build-host: ## Build with Command Line Tools only (macOS 13+, Swift 5.8+)
+	bash scripts/build-host.sh
 
 core: ## Build the Rust static library and regenerate the C header
 	cd core && cargo build --release
