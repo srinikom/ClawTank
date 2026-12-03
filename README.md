@@ -60,6 +60,8 @@ Based on each product's public documentation. Corrections are welcome. "—" mea
 
 **Requirements:** macOS 14 Sonoma or later, on Apple silicon. Intel Macs: build from source (untested).
 
+Intel Macs on macOS 13 Ventura can use the Command Line Tools [source build](#building-from-source).
+
 1. Download `ClawTank-<version>-arm64.dmg` from [Releases](https://github.com/HMAKT99/ClawTank/releases). Optionally check it against `SHA256SUMS`:
    ```sh
    shasum -a 256 ~/Downloads/ClawTank-*.dmg
@@ -186,7 +188,23 @@ We're looking for people to try 0.9 on real setups: Windows and Mac clients, iPa
 
 ## Building from source
 
-Requirements: macOS 14+, Xcode 16+, Rust (stable, via rustup), `brew install xcodegen swiftlint`.
+Requirements for the Xcode build: macOS 14+, Xcode 16+, Rust (stable, via rustup; 1.89+), `brew install xcodegen swiftlint`.
+
+For Intel Macs running macOS 13 Ventura, or hosts with Command Line Tools instead of full Xcode:
+
+```sh
+make build-host  # Rust core + native host app, using Swift 5.8+ and the installed macOS SDK
+open app/build/Build/Products/Release/ClawTank.app
+```
+
+This path needs Apple's Command Line Tools (`xcode-select --install`) and stable Rust.
+It does not need XcodeGen. The output is ad-hoc signed and targets macOS 13 by default;
+`MACOSX_DEPLOYMENT_TARGET` can override the minimum OS. `make build` also selects this path
+automatically when full Xcode is unavailable.
+On Ventura, Agent API screenshots use CoreGraphics (without a cursor); RDP video still uses
+ScreenCaptureKit and the client draws the cursor. Grant Screen Recording and Accessibility
+in System Settings, then use the setup guide's address and ClawTank credentials in Windows App
+on the connecting Mac. Virtual displays fall back to the physical screen if unavailable.
 
 ```sh
 make build        # Rust core + ClawTank.app (app/build/Build/Products/Release/)
