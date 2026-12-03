@@ -31,14 +31,14 @@ struct ConnectGuide: View {
     func steps(for platform: Platform) -> String {
         switch platform {
         case .windows:
-            """
+            return """
             1. Open Remote Desktop Connection (press Win+R, type mstsc, Enter).
             2. Computer: \(address). Click Show Options; User name: \(username).
             3. Connect, enter your ClawTank password, and accept the certificate after checking \
             its fingerprint matches the one shown in ClawTank.
             """
         case .mac:
-            """
+            return """
             1. Install Windows App from the Mac App Store.
             2. Click + → Add PC. PC name: \(address). User account: add \(username) and your ClawTank \
             password.
@@ -46,26 +46,26 @@ struct ConnectGuide: View {
             for crisp text.
             """
         case .mobile:
-            """
+            return """
             1. Install Windows App from the App Store.
             2. Tap + → Add PC. PC name: \(address). User account: \(username) and your ClawTank password.
             3. Tap the PC to connect.
             """
         case .linux:
-            """
+            return """
             Using FreeRDP 3:
             xfreerdp3 /v:\(address) /u:\(username) /dynamic-resolution /gfx:avc420
             Or add an RDP connection in Remmina with the same address and username.
             """
         case .away:
             if let remoteAddress {
-                """
+                return """
                 This Mac is on Tailscale. On the other device, install Tailscale, sign in to the same \
                 account, then use \(remoteAddress) as the PC name (same username and password). \
                 Nothing is opened to the internet: the connection travels inside Tailscale's encrypted network.
                 """
             } else {
-                """
+                return """
                 To connect from outside your home or office, install Tailscale (free for personal use) on \
                 this Mac and on the device you connect from, and sign in to the same account on both. \
                 Then use this Mac's Tailscale name as the PC name. See Settings → Remote Access. \

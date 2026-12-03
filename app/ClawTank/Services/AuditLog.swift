@@ -35,13 +35,13 @@ struct AuditEntry: Codable, Equatable, Sendable, Identifiable {
 
     var summary: String {
         switch outcome {
-        case .connected: "Connected"
-        case .disconnected: "Disconnected"
-        case .failedLogin: "Failed login"
-        case .refused: "Refused"
-        case .lockedOut: "Locked out"
-        case .agentAction: "Agent action"
-        case .agentRefused: "Agent refused"
+        case .connected: return "Connected"
+        case .disconnected: return "Disconnected"
+        case .failedLogin: return "Failed login"
+        case .refused: return "Refused"
+        case .lockedOut: return "Locked out"
+        case .agentAction: return "Agent action"
+        case .agentRefused: return "Agent refused"
         }
     }
 }

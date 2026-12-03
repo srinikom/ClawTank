@@ -66,9 +66,9 @@ struct AgentSettings: View {
 
     private var statusText: String {
         switch agents.status {
-        case .off: "Off"
-        case .listening(let port): "Listening on 127.0.0.1:\(port)"
-        case .failed(let message): "Couldn't start: \(message)"
+        case .off: return "Off"
+        case .listening(let port): return "Listening on 127.0.0.1:\(port)"
+        case .failed(let message): return "Couldn't start: \(message)"
         }
     }
 

@@ -39,21 +39,21 @@ struct ConnectionLogView: View {
 
     private func symbol(_ outcome: AuditEntry.Outcome) -> String {
         switch outcome {
-        case .connected: "checkmark.circle"
-        case .disconnected: "xmark.circle"
-        case .failedLogin: "exclamationmark.triangle"
-        case .refused: "hand.raised"
-        case .lockedOut: "lock"
-        case .agentAction: "cursorarrow.rays"
-        case .agentRefused: "hand.raised"
+        case .connected: return "checkmark.circle"
+        case .disconnected: return "xmark.circle"
+        case .failedLogin: return "exclamationmark.triangle"
+        case .refused: return "hand.raised"
+        case .lockedOut: return "lock"
+        case .agentAction: return "cursorarrow.rays"
+        case .agentRefused: return "hand.raised"
         }
     }
 
     private func color(_ outcome: AuditEntry.Outcome) -> Color {
         switch outcome {
-        case .connected, .disconnected, .agentAction: .primary
-        case .failedLogin, .refused, .agentRefused: .orange
-        case .lockedOut: .red
+        case .connected, .disconnected, .agentAction: return .primary
+        case .failedLogin, .refused, .agentRefused: return .orange
+        case .lockedOut: return .red
         }
     }
 }

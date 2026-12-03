@@ -30,10 +30,10 @@ enum PasswordPolicy {
 
     static func message(for problem: Problem) -> String {
         switch problem {
-        case .tooShort(let minimum): "Use at least \(minimum) characters."
-        case .common: "That password is too common."
-        case .repetitive: "Use more than a few different characters."
-        case .containsUsername: "Don't include your username."
+        case .tooShort(let minimum): return "Use at least \(minimum) characters."
+        case .common: return "That password is too common."
+        case .repetitive: return "Use more than a few different characters."
+        case .containsUsername: return "Don't include your username."
         }
     }
 }

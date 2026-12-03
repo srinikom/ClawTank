@@ -62,7 +62,7 @@ enum ScancodeMap {
         0x4B: kVK_LeftArrow, 0x4D: kVK_RightArrow, 0x4F: kVK_End, 0x50: kVK_DownArrow,
         0x51: kVK_PageDown, 0x52: kVK_Help,  // Insert → Help (same position on Mac keyboards)
         0x53: kVK_ForwardDelete, 0x5B: kVK_Command, 0x5C: kVK_RightCommand,
-        0x5D: kVK_ContextualMenu
+        0x5D: 0x6E  // Contextual Menu (not named in the macOS 13 SDK)
     ]
 
     static let media: [UInt8: MediaKey] = [
@@ -90,12 +90,12 @@ enum ScancodeMap {
     /// The modifier flag a key contributes while held (nil for ordinary keys and Caps Lock).
     static func modifierFlag(for key: CGKeyCode) -> CGEventFlags? {
         switch Int(key) {
-        case kVK_Shift, kVK_RightShift: .maskShift
-        case kVK_Control, kVK_RightControl: .maskControl
-        case kVK_Option, kVK_RightOption: .maskAlternate
-        case kVK_Command, kVK_RightCommand: .maskCommand
-        case kVK_Function: .maskSecondaryFn
-        default: nil
+        case kVK_Shift, kVK_RightShift: return .maskShift
+        case kVK_Control, kVK_RightControl: return .maskControl
+        case kVK_Option, kVK_RightOption: return .maskAlternate
+        case kVK_Command, kVK_RightCommand: return .maskCommand
+        case kVK_Function: return .maskSecondaryFn
+        default: return nil
         }
     }
 }

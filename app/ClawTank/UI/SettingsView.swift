@@ -35,7 +35,7 @@ private struct GeneralSettings: View {
     var body: some View {
         Form {
             Toggle("Start ClawTank at login", isOn: $startAtLogin)
-                .onChange(of: startAtLogin) { _, enabled in
+                .onChange(of: startAtLogin) { enabled in
                     loginError = LoginItem.setEnabled(enabled)
                     startAtLogin = LoginItem.isEnabled
                 }

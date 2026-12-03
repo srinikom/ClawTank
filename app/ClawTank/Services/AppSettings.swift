@@ -13,18 +13,18 @@ enum QualityPreset: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .balanced: "Balanced"
-        case .sharpText: "High quality (more bandwidth)"
-        case .lowBandwidth: "Low bandwidth"
+        case .balanced: return "Balanced"
+        case .sharpText: return "High quality (more bandwidth)"
+        case .lowBandwidth: return "Low bandwidth"
         }
     }
 
     /// Multiplier on the encoder's default bit rate.
     var bitRateFactor: Double {
         switch self {
-        case .balanced: 1.0
-        case .sharpText: 1.6
-        case .lowBandwidth: 0.35
+        case .balanced: return 1.0
+        case .sharpText: return 1.6
+        case .lowBandwidth: return 0.35
         }
     }
 

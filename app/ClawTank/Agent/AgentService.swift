@@ -94,13 +94,13 @@ final class AgentService: ObservableObject {
             audit.append(AuditEntry(time: Date(), peer: "Agent API", user: event.agent,
                                     outcome: event.allowed ? .agentAction : .agentRefused,
                                     detail: event.action + (event.detail.map { " — \($0)" } ?? "")))
-            Task { @MainActor in self?.noteActivity(event) }
+            Task { @MainActor [weak self] in self?.noteActivity(event) }
         }
         let api = AgentAPI(host: host, tokens: store, human: human, port: { port }, onEvent: onEvent)
         do {
             let created = try HTTPServer(port: UInt16(port)) { await api.handle($0) }
             created.start { [weak self] state in
-                Task { @MainActor in self?.listenerChanged(state, port: port) }
+                Task { @MainActor [weak self] in self?.listenerChanged(state, port: port) }
             }
             server = created
         } catch {

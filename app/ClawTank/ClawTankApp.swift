@@ -80,73 +80,83 @@ struct StatusMenu: View {
     @ObservedObject var agents: AgentService
 
     var body: some View {
-        Text(server.statusText)
-        if let agent = agents.activeAgent {
-            Text("Agent “\(agent)” is in control" + (agents.lastAction.map { ": \($0)" } ?? ""))
-            Button("Stop Agents") { agents.stopAgents() }
-        }
-        if let session = server.session {
-            Text("From \(session.peer) since \(session.since.formatted(date: .omitted, time: .shortened))")
-            if let display = server.displayDescription { Text(display) }
-            if let video = server.videoStatus { Text(video) }
-            if let transfer = server.transferStatus { Text(transfer) }
-            Button("Disconnect \(session.peer)") { server.disconnectClient() }
-        }
-        if server.screenLocked {
-            Text("This Mac is locked: remote clients see only the wallpaper until it's unlocked")
-        }
-        if let notice = server.lastNotice {
-            Text(notice)
-        }
-        Divider()
-        Button("Copy Address (\(server.address))") { server.copyAddress() }
-        if let remote = server.remote.remoteAddress {
-            Button("Copy Remote Address (\(remote))") { server.copyRemoteAddress() }
-        } else {
-            Button("Set Up Remote Access…") { model.windows.show(.settings) }
-        }
-        Button("Copy Password") { server.copyPassword() }.disabled(!server.isRunning)
-        if server.isRunning {
-            Button("Stop Sharing") { server.stop() }
-        } else {
-            Button("Start Sharing") { server.start() }
+        Group {
+            Text(server.statusText)
+            if let agent = agents.activeAgent {
+                Text("Agent “\(agent)” is in control" + (agents.lastAction.map { ": \($0)" } ?? ""))
+                Button("Stop Agents") { agents.stopAgents() }
+            }
+            if let session = server.session {
+                Text("From \(session.peer) since \(session.since.formatted(date: .omitted, time: .shortened))")
+                if let display = server.displayDescription { Text(display) }
+                if let video = server.videoStatus { Text(video) }
+                if let transfer = server.transferStatus { Text(transfer) }
+                Button("Disconnect \(session.peer)") { server.disconnectClient() }
+            }
+            if server.screenLocked {
+                Text("This Mac is locked: remote clients see only the wallpaper until it's unlocked")
+            }
+            if let notice = server.lastNotice {
+                Text(notice)
+            }
         }
         Divider()
-        Toggle("Show Stats Overlay", isOn: $settings.showsStatsOverlay)
-        Picker("Display", selection: $settings.displayMode) {
-            ForEach(DisplayMode.allCases) { Text($0.title).tag($0) }
+        Group {
+            Button("Copy Address (\(server.address))") { server.copyAddress() }
+            if let remote = server.remote.remoteAddress {
+                Button("Copy Remote Address (\(remote))") { server.copyRemoteAddress() }
+            } else {
+                Button("Set Up Remote Access…") { model.windows.show(.settings) }
+            }
+            Button("Copy Password") { server.copyPassword() }.disabled(!server.isRunning)
+            if server.isRunning {
+                Button("Stop Sharing") { server.stop() }
+            } else {
+                Button("Start Sharing") { server.start() }
+            }
         }
         Divider()
-        Button("Settings…") { model.windows.show(.settings) }.keyboardShortcut(",")
-        Button("Connection Log…") { model.windows.show(.log) }
-        Button("Setup Guide…") { model.windows.show(.setup) }
-        Button("Export Diagnostics…") { model.exportDiagnostics() }
-        Divider()
-        Text("ClawTank \(Bundle.main.shortVersion) · core \(CoreBridge.shared.version)")
-        Button("Quit ClawTank") {
-            server.stop()
-            NSApplication.shared.terminate(nil)
+        Group {
+            Toggle("Show Stats Overlay", isOn: $settings.showsStatsOverlay)
+            Picker("Display", selection: $settings.displayMode) {
+                ForEach(DisplayMode.allCases) { Text($0.title).tag($0) }
+            }
         }
-        .keyboardShortcut("q")
+        Divider()
+        Group {
+            Button("Settings…") { model.windows.show(.settings) }.keyboardShortcut(",")
+            Button("Connection Log…") { model.windows.show(.log) }
+            Button("Setup Guide…") { model.windows.show(.setup) }
+            Button("Export Diagnostics…") { model.exportDiagnostics() }
+        }
+        Divider()
+        Group {
+            Text("ClawTank \(Bundle.main.shortVersion) · core \(CoreBridge.shared.version)")
+            Button("Quit ClawTank") {
+                server.stop()
+                NSApplication.shared.terminate(nil)
+            }
+            .keyboardShortcut("q")
+        }
     }
 }
 
 extension ServerController {
     var statusText: String {
         switch status {
-        case .stopped: "Sharing is off"
-        case .listening: "Ready — connect to \(address)"
-        case .connected(let peer): "Connected: \(peer)"
-        case .failed(let message): "Error: \(message)"
+        case .stopped: return "Sharing is off"
+        case .listening: return "Ready — connect to \(address)"
+        case .connected(let peer): return "Connected: \(peer)"
+        case .failed(let message): return "Error: \(message)"
         }
     }
 
     var menuBarSymbol: String {
         switch status {
-        case .stopped: "display"
-        case .listening: "display"
-        case .connected: "dot.radiowaves.left.and.right"
-        case .failed: "exclamationmark.triangle"
+        case .stopped: return "display"
+        case .listening: return "display"
+        case .connected: return "dot.radiowaves.left.and.right"
+        case .failed: return "exclamationmark.triangle"
         }
     }
 }

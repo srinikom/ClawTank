@@ -17,9 +17,9 @@ enum DisplayMode: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .automatic: "Automatic (virtual when headless)"
-        case .virtual: "Virtual display (matched to client)"
-        case .physical: "Physical display (scaled)"
+        case .automatic: return "Automatic (virtual when headless)"
+        case .virtual: return "Virtual display (matched to client)"
+        case .physical: return "Physical display (scaled)"
         }
     }
 }
@@ -62,10 +62,11 @@ final class DisplayService {
     /// virtual display as needed.
     func prepare(width: Int, height: Int, scalePercent: Int?, mode: DisplayMode) async -> DisplayTarget? {
         let physical = physicalDisplays()
-        let useVirtual = switch mode {
-        case .virtual: true
-        case .physical: false
-        case .automatic: physical.isEmpty
+        let useVirtual: Bool
+        switch mode {
+        case .virtual: useVirtual = true
+        case .physical: useVirtual = false
+        case .automatic: useVirtual = physical.isEmpty
         }
         if useVirtual, provider.isAvailable {
             let hiDPI = Self.wantsHiDPI(width: width, height: height, scalePercent: scalePercent)

@@ -18,7 +18,7 @@ enum AgentAction: Equatable, Sendable {
 
     enum ParseError: Error, Equatable, CustomStringConvertible {
         case invalid(String)
-        var description: String { if case .invalid(let message) = self { message } else { "" } }
+        var description: String { if case .invalid(let message) = self { return message } else { return "" } }
     }
 
     static let maxTextLength = 10_000
@@ -85,15 +85,15 @@ enum AgentAction: Equatable, Sendable {
     /// One line for the audit log (typed text is summarized, not recorded).
     var auditDescription: String {
         let onDisplay = { (display: UInt32?) in display.map { " on display \($0)" } ?? "" }
-        return switch self {
-        case .move(let display, let x, let y): "move to \(Int(x)),\(Int(y))" + onDisplay(display)
+        switch self {
+        case .move(let display, let x, let y): return "move to \(Int(x)),\(Int(y))" + onDisplay(display)
         case .click(let display, let x, let y, let button, let count):
-            "\(count > 1 ? "\(count)× " : "")\(button.rawValue) click at \(Int(x)),\(Int(y))" + onDisplay(display)
+            return "\(count > 1 ? "\(count)× " : "")\(button.rawValue) click at \(Int(x)),\(Int(y))" + onDisplay(display)
         case .drag(let display, let fromX, let fromY, let toX, let toY):
-            "drag \(Int(fromX)),\(Int(fromY)) → \(Int(toX)),\(Int(toY))" + onDisplay(display)
-        case .scroll(let display, _, _, let dx, let dy): "scroll dx \(dx) dy \(dy)" + onDisplay(display)
-        case .key(let combo): "key \(combo.text)"
-        case .type(let text): "type \(text.count) characters"
+            return "drag \(Int(fromX)),\(Int(fromY)) → \(Int(toX)),\(Int(toY))" + onDisplay(display)
+        case .scroll(let display, _, _, let dx, let dy): return "scroll dx \(dx) dy \(dy)" + onDisplay(display)
+        case .key(let combo): return "key \(combo.text)"
+        case .type(let text): return "type \(text.count) characters"
         }
     }
 }

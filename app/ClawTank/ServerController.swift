@@ -127,7 +127,7 @@ final class ServerController: ObservableObject {
                     fileServer.serve(stream: stream, index: index, query: query)
                     return
                 }
-                Task { @MainActor in self?.handle(event) }
+                Task { @MainActor [weak self] in self?.handle(event) }
             }, onInput: { [humanActivity] in
                 humanActivity.touch()
                 input.handle($0)
@@ -357,7 +357,7 @@ extension ServerController {
             }
             statsTimer?.invalidate()
             statsTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-                Task { @MainActor in self?.updateVideoStats() }
+                Task { @MainActor [weak self] in self?.updateVideoStats() }
             }
         }
     }

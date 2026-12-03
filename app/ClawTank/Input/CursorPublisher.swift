@@ -34,7 +34,7 @@ final class CursorPublisher {
     func start() {
         tick()
         timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.tick() }
+            Task { @MainActor [weak self] in self?.tick() }
         }
     }
 

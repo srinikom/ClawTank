@@ -20,19 +20,19 @@ enum TailscaleState: Equatable, Sendable {
     /// What a remote client should type as the PC name, if reachable.
     var remoteAddress: String? {
         switch self {
-        case .running(let dns, let ip, _): dns ?? ip
-        case .addressOnly(let ip): ip
-        default: nil
+        case .running(let dns, let ip, _): return dns ?? ip
+        case .addressOnly(let ip): return ip
+        default: return nil
         }
     }
 
     var summary: String {
         switch self {
-        case .notInstalled: "Tailscale isn't installed"
-        case .notRunning(let reason): "Tailscale is installed but not connected (\(reason))"
+        case .notInstalled: return "Tailscale isn't installed"
+        case .notRunning(let reason): return "Tailscale is installed but not connected (\(reason))"
         case .running(let dns, let ip, let tailnet):
-            "Reachable from anywhere as \(dns ?? ip ?? "?")" + (tailnet.map { " on \($0)" } ?? "")
-        case .addressOnly(let ip): "Tailnet address \(ip) (Tailscale CLI not found)"
+            return "Reachable from anywhere as \(dns ?? ip ?? "?")" + (tailnet.map { " on \($0)" } ?? "")
+        case .addressOnly(let ip): return "Tailnet address \(ip) (Tailscale CLI not found)"
         }
     }
 }
@@ -65,11 +65,12 @@ enum RemoteAccess {
         }
         let state = root["BackendState"] as? String ?? "Unknown"
         guard state == "Running" else {
-            let reason = switch state {
-            case "NeedsLogin": "needs login"
-            case "Stopped": "turned off"
-            case "Starting": "starting"
-            default: state.lowercased()
+            let reason: String
+            switch state {
+            case "NeedsLogin": reason = "needs login"
+            case "Stopped": reason = "turned off"
+            case "Starting": reason = "starting"
+            default: reason = state.lowercased()
             }
             return .notRunning(reason: reason)
         }

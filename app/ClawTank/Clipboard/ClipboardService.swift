@@ -39,7 +39,7 @@ final class ClipboardService {
 
     func start() {
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.poll() }
+            Task { @MainActor [weak self] in self?.poll() }
         }
     }
 
@@ -86,12 +86,12 @@ final class ClipboardService {
     /// Which of our supported kinds a client format is, if any.
     static func kind(of format: RdpServer.ClipboardFormatRef) -> String? {
         switch (format.id, format.name) {
-        case (ClipboardFormats.unicodeText, _): "text"
-        case (ClipboardFormats.dib, _): "dib"
-        case (_, ClipboardFormats.rtfName?): "rtf"
-        case (_, ClipboardFormats.htmlName?): "html"
-        case (_, ClipboardFormats.pngName?): "png"
-        default: nil
+        case (ClipboardFormats.unicodeText, _): return "text"
+        case (ClipboardFormats.dib, _): return "dib"
+        case (_, ClipboardFormats.rtfName?): return "rtf"
+        case (_, ClipboardFormats.htmlName?): return "html"
+        case (_, ClipboardFormats.pngName?): return "png"
+        default: return nil
         }
     }
 

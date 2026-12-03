@@ -54,7 +54,11 @@ final class ScreenCapture: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
         // We compute the aspect-fit rect ourselves so input mapping matches it exactly.
         cfg.destinationRect = config.contentRect
         cfg.scalesToFit = true
-        cfg.preservesAspectRatio = false
+        // Older SDKs do not expose this property. The destination rectangle already
+        // has the source aspect ratio, so Ventura's default also fits correctly.
+        #if compiler(>=5.9)
+        if #available(macOS 14.0, *) { cfg.preservesAspectRatio = false }
+        #endif
         cfg.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
         cfg.colorMatrix = kCVImageBufferYCbCrMatrix_ITU_R_709_2
         cfg.colorSpaceName = CGColorSpace.sRGB

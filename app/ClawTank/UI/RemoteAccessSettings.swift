@@ -39,9 +39,9 @@ struct RemoteAccessSettings: View {
 
     private var icon: String {
         switch server.remote {
-        case .running, .addressOnly: "checkmark.shield"
-        case .notRunning: "exclamationmark.triangle"
-        case .notInstalled: "globe"
+        case .running, .addressOnly: return "checkmark.shield"
+        case .notRunning: return "exclamationmark.triangle"
+        case .notInstalled: return "globe"
         }
     }
 

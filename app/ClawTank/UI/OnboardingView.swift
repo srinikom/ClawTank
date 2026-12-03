@@ -181,8 +181,8 @@ struct PasswordChanger: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SecureField("New password", text: $first).textContentType(.newPassword)
-            SecureField("Repeat password", text: $second).textContentType(.newPassword)
+            SecureField("New password", text: $first).textContentType(.password)
+            SecureField("Repeat password", text: $second).textContentType(.password)
             if !first.isEmpty {
                 ForEach(problems, id: \.self) { problem in
                     Label(PasswordPolicy.message(for: problem), systemImage: "exclamationmark.circle")

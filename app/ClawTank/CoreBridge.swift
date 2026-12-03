@@ -278,16 +278,17 @@ private final class RdpEventSink: @unchecked Sendable {
 private func rdpServerInputCallback(ctx: UnsafeMutableRawPointer?, event: UnsafePointer<CtInputEvent>?) {
     guard let ctx, let event = event?.pointee else { return }
     let sink = Unmanaged<RdpEventSink>.fromOpaque(ctx).takeUnretainedValue()
-    let input: ClientInput? = switch event.kind {
-    case CT_INPUT_KIND_KEY: .key(scancode: UInt8(truncatingIfNeeded: event.code), extended: event.extended,
+    let input: ClientInput?
+    switch event.kind {
+    case CT_INPUT_KIND_KEY: input = .key(scancode: UInt8(truncatingIfNeeded: event.code), extended: event.extended,
                                  down: event.down)
-    case CT_INPUT_KIND_UNICODE: .unicode(event.code, down: event.down)
-    case CT_INPUT_KIND_SYNC: .sync(capsLock: event.flags & 0x4 != 0)
-    case CT_INPUT_KIND_MOVE: .move(x: Int(event.x), y: Int(event.y))
-    case CT_INPUT_KIND_REL_MOVE: .relativeMove(dx: Int(event.x), dy: Int(event.y))
-    case CT_INPUT_KIND_BUTTON: .button(Int(event.button), down: event.down)
-    case CT_INPUT_KIND_WHEEL: .wheel(vertical: Int(event.y), horizontal: Int(event.x))
-    default: nil
+    case CT_INPUT_KIND_UNICODE: input = .unicode(event.code, down: event.down)
+    case CT_INPUT_KIND_SYNC: input = .sync(capsLock: event.flags & 0x4 != 0)
+    case CT_INPUT_KIND_MOVE: input = .move(x: Int(event.x), y: Int(event.y))
+    case CT_INPUT_KIND_REL_MOVE: input = .relativeMove(dx: Int(event.x), dy: Int(event.y))
+    case CT_INPUT_KIND_BUTTON: input = .button(Int(event.button), down: event.down)
+    case CT_INPUT_KIND_WHEEL: input = .wheel(vertical: Int(event.y), horizontal: Int(event.x))
+    default: input = nil
     }
     if let input { sink.input(input) }
 }

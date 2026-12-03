@@ -180,13 +180,14 @@ final class InputInjector {
     /// CGMouseButton numbering (left 0, right 1, center 2, then 3, 4).
     private func button(_ button: Int, down: Bool) {
         if down { heldButtons.insert(button) } else { heldButtons.remove(button) }
-        let type: CGEventType = switch (button, down) {
-        case (0, true): .leftMouseDown
-        case (0, false): .leftMouseUp
-        case (1, true): .rightMouseDown
-        case (1, false): .rightMouseUp
-        case (_, true): .otherMouseDown
-        case (_, false): .otherMouseUp
+        let type: CGEventType
+        switch (button, down) {
+        case (0, true): type = .leftMouseDown
+        case (0, false): type = .leftMouseUp
+        case (1, true): type = .rightMouseDown
+        case (1, false): type = .rightMouseUp
+        case (_, true): type = .otherMouseDown
+        case (_, false): type = .otherMouseUp
         }
         let cgButton = CGMouseButton(rawValue: UInt32(button)) ?? .left
         guard let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: position,

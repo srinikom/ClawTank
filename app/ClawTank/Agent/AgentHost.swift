@@ -66,10 +66,10 @@ enum AgentHostError: Error, Equatable, CustomStringConvertible {
 
     var description: String {
         switch self {
-        case .noSuchDisplay(let id): "no display \(id); see /v1/displays"
-        case .notPermitted(let what): what
-        case .notFound(let what): what
-        case .failed(let what): what
+        case .noSuchDisplay(let id): return "no display \(id); see /v1/displays"
+        case .notPermitted(let what): return what
+        case .notFound(let what): return what
+        case .failed(let what): return what
         }
     }
 }
@@ -121,19 +121,28 @@ final class MacAgentHost: AgentHost, @unchecked Sendable {
             throw AgentHostError.notPermitted("Screen Recording permission isn't granted to ClawTank")
         }
         let id = try resolve(display)
-        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
-        guard let scDisplay = content.displays.first(where: { $0.displayID == id }) else {
-            throw AgentHostError.noSuchDisplay(id)
-        }
         let points = CGDisplayBounds(id).size
         let width = min(Int(points.width), max(maxWidth ?? Int.max, 64))
         let height = Int((Double(width) * points.height / points.width).rounded())
-        let config = SCStreamConfiguration()
-        config.width = width
-        config.height = height
-        config.showsCursor = true
-        let filter = SCContentFilter(display: scDisplay, excludingWindows: [])
-        let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        let image: CGImage
+        #if compiler(>=5.9)
+        if #available(macOS 14.0, *) {
+            let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+            guard let scDisplay = content.displays.first(where: { $0.displayID == id }) else {
+                throw AgentHostError.noSuchDisplay(id)
+            }
+            let config = SCStreamConfiguration()
+            config.width = width
+            config.height = height
+            config.showsCursor = true
+            let filter = SCContentFilter(display: scDisplay, excludingWindows: [])
+            image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        } else {
+            image = try Self.legacyScreenshot(id: id, width: width, height: height)
+        }
+        #else
+        image = try Self.legacyScreenshot(id: id, width: width, height: height)
+        #endif
         let output = NSMutableData()
         let type = jpeg ? UTType.jpeg : UTType.png
         guard let destination = CGImageDestinationCreateWithData(output, type.identifier as CFString, 1, nil) else {
@@ -147,6 +156,22 @@ final class MacAgentHost: AgentHost, @unchecked Sendable {
     }
 
     // MARK: Input
+
+    /// Ventura has no SCScreenshotManager. Capture the requested display and resize
+    /// to the same point-based dimensions used by the newer capture API.
+    private static func legacyScreenshot(id: UInt32, width: Int, height: Int) throws -> CGImage {
+        guard let source = CGDisplayCreateImage(id),
+              let context = CGContext(data: nil, width: width, height: height,
+                                      bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            throw AgentHostError.failed("display capture unavailable")
+        }
+        context.interpolationQuality = .high
+        context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let image = context.makeImage() else { throw AgentHostError.failed("display capture failed") }
+        return image
+    }
 
     func perform(_ action: AgentAction) async throws {
         guard AXIsProcessTrusted() else {

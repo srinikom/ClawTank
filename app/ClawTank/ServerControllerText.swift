@@ -17,10 +17,10 @@ extension ServerController {
 
     nonisolated static func describeRefusal(_ reason: String, ip: String) -> String {
         switch reason {
-        case "lan-only": "Blocked \(ip): not on your local network"
-        case "allowlist": "Blocked \(ip): not on the allowlist"
-        case "locked-out": "Blocked \(ip): locked out after failed logins"
-        default: "Blocked \(ip)"
+        case "lan-only": return "Blocked \(ip): not on your local network"
+        case "allowlist": return "Blocked \(ip): not on the allowlist"
+        case "locked-out": return "Blocked \(ip): locked out after failed logins"
+        default: return "Blocked \(ip)"
         }
     }
 
